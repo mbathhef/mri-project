@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qb2-site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "/Users/mohammadbathhef/CODE/MRI/WEBSITE READY/site", "--", "--port", "5173", "--strictPort"],
+      "port": 5173
+    }
+  ]
+}
