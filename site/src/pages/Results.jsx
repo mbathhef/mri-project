@@ -1,4 +1,4 @@
-import { DataTable, Figure, Callout } from '../components/ui.jsx'
+import { DataTable, Figure, Callout, Cite } from '../components/ui.jsx'
 import { HBarChart, GROUPS } from '../components/charts.jsx'
 import { oasis1Fits, oasis2Points, predictedVsObserved } from '../content/figures.js'
 
@@ -132,7 +132,7 @@ export default function Results() {
           <h2>OASIS-2 Against the Frozen OASIS-1 Curves</h2>
           <p>
             The OASIS-1 healthy brain atrophy curves were frozen to predict each OASIS-2 visit’s volume based on age.
-            Each visit was scored with a z-score [Marquand et al., 2016]
+            Each visit was scored with a z-score <Cite n={10} />
           </p>
 
           <div className="two-col even">
@@ -200,6 +200,20 @@ export default function Results() {
             />
           </details>
         </div>
+      </section>
+
+      <section className="conclusion" aria-labelledby="conclusion">
+        <h2 id="conclusion">Conclusion</h2>
+        <p>
+          This project showed that regional brain volumes from MRI can capture the pattern of natural aging as well as
+          the additional atrophy associated with dementia. Using OASIS-1 we built linear and quadratic regression models of
+          how different lobes of the brain shrink with age in healthy individuals as well as individuals with dementia.
+          When we froze the healthy aging curves and applied them to the OASIS-2 dataset, the models still managed to
+          describe healthy patients well. Participants with dementia had much smaller volumes, most noticeably in the
+          hippocampus and temporal lobe, the regions that are most affected by dementia and Alzheimer&apos;s disease. The main
+          techniques that were used from BIOL301/300 were chi squared minimization with scipy, bootstrapped confidence
+          intervals, and exploratory data analysis and visualization using pandas and matplotlib.
+        </p>
       </section>
     </>
   )

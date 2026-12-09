@@ -50,6 +50,12 @@ export function Marker({ shape, x, y, r, color, stroke = 'var(--chart-surface)',
 }
 
 function LegendSwatch({ item }) {
+  if (item.kind === 'band')
+    return (
+      <svg width="26" height="14" aria-hidden>
+        <rect x="1" y="1" width="24" height="12" rx="2" fill={item.color} fillOpacity={item.opacity ?? 0.2} stroke={item.color} strokeOpacity="0.6" strokeDasharray="3 2" />
+      </svg>
+    )
   if (item.kind === 'line')
     return (
       <svg width="26" height="12" aria-hidden>
@@ -66,8 +72,9 @@ function LegendSwatch({ item }) {
 /**
  * Scatter of points by group + fitted curves.
  * points: [{x, y, group, meta:{...}}]; curves: [{key,label,color,dashed,pts:[[x,y]...]}]
+ * bands (optional, drawn under the points): [{key,label,color,opacity,lo:[[x,y]...],hi:[[x,y]...]}]
  */
-export function ScatterFitChart({ points, curves, groups, xLabel, yLabel, height = 440, xDomain }) {
+export function ScatterFitChart({ points, curves, groups, xLabel, yLabel, height = 440, xDomain, bands = [] }) {
   const [ref, width] = useWidth()
   const [hidden, setHidden] = useState({})
   const [hover, setHover] = useState(null)
@@ -109,6 +116,7 @@ export function ScatterFitChart({ points, curves, groups, xLabel, yLabel, height
   const legend = [
     ...Object.entries(groups).map(([k, g]) => ({ key: k, ...g, kind: 'point' })),
     ...curves.map((c) => ({ ...c, kind: 'line' })),
+    ...bands.filter((b) => b.label).map((b) => ({ ...b, kind: 'band' })),
   ]
 
   return (
@@ -165,6 +173,18 @@ export function ScatterFitChart({ points, curves, groups, xLabel, yLabel, height
           </clipPath>
         </defs>
         <g clipPath="url(#plot-clip)">
+          {bands.map((b) => {
+            const top = b.hi.map(([x, y]) => `${sx(x)},${sy(y)}`)
+            const bottom = [...b.lo].reverse().map(([x, y]) => `${sx(x)},${sy(y)}`)
+            const edge = (pts) => pts.map(([x, y]) => `${sx(x)},${sy(y)}`).join(' ')
+            return (
+              <g key={b.key}>
+                <polygon points={[...top, ...bottom].join(' ')} fill={b.color} fillOpacity={b.opacity ?? 0.2} />
+                <polyline points={edge(b.hi)} fill="none" stroke={b.color} strokeOpacity="0.55" strokeWidth="1" strokeDasharray="4 3" />
+                <polyline points={edge(b.lo)} fill="none" stroke={b.color} strokeOpacity="0.55" strokeWidth="1" strokeDasharray="4 3" />
+              </g>
+            )
+          })}
           {visible.map((p, i) => (
             <Marker key={i} shape={groups[p.group].shape} x={sx(p.x)} y={sy(p.y)} r={4} color={groups[p.group].color} opacity={0.55} />
           ))}
@@ -213,6 +233,15 @@ export function ScatterFitChart({ points, curves, groups, xLabel, yLabel, height
           <div className="tip-row"><span>Volume / eTIV</span><b>{hover.y.toFixed(hover.y < 10 ? 3 : 2)}</b></div>
           {hover.meta.cdr != null && <div className="tip-row"><span>CDR</span><b>{hover.meta.cdr}</b></div>}
           {hover.meta.visit != null && <div className="tip-row"><span>Visit</span><b>{hover.meta.visit}</b></div>}
+          {hover.meta.z != null && (
+            <div className="tip-row">
+              <span>z vs. healthy curve</span>
+              <b>
+                {hover.meta.z >= 0 ? '+' : '−'}
+                {Math.abs(hover.meta.z).toFixed(2)}
+              </b>
+            </div>
+          )}
         </div>
       )}
     </div>

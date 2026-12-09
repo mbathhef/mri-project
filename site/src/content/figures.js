@@ -103,3 +103,61 @@ export const predictedVsObserved = {
   caption:
     'Each point is one OASIS-2 visit. The dashed line is perfect agreement. Nondemented visits scatter around the line; demented visits fall below it, most clearly for the temporal lobe and hippocampus. Occipital points sit above the line (segmentation offset).',
 }
+
+// ---------------------------------------------------------------------------
+// Code page: which notebook cell (original .ipynb cell index) produced which figures.
+// Figure numbers match the Data & Graphs page.
+const num = (fig, n) => ({ ...fig, number: n })
+export const codeOutputs = {
+  22: [num(exploratory[0], 1)],
+  23: [num(exploratory[1], 2)],
+  24: [num(exploratory[2], 3)],
+  25: [num(exploratory[3], 4)],
+  26: [num(exploratory[4], 5)],
+  27: [num(exploratory[5], 6)],
+  28: [num(exploratory[6], 7)],
+  29: [num(exploratory[7], 8)],
+  30: [num(exploratory[8], 9)],
+  31: [num(exploratory[9], 10)],
+  34: [num(regression[0], 11)],
+  37: [
+    {
+      src: f('nb_cell37_quadratic_actual_vs_predicted.png'),
+      title: 'Actual vs. predicted CDR (quadratic model cell)',
+      caption: 'Output of this cell as saved in the notebook; quadratic model test R² = −2.587.',
+    },
+  ],
+  38: [num(regression[1], 12)],
+  67: regionNames.map((r, i) => ({ src: oasis1Fits[r], title: `OASIS-1: ${r}`, number: 13 + i })),
+  // QB2_final_project.ipynb, section 7d (cell 92): the figure plus the table the cell prints
+  1092: [
+    num(predictedVsObserved, 23),
+    {
+      table: {
+        title: 'Mean observed − predicted volume, all visits (mm³ per cm³ eTIV)',
+        columns: ['region', 'nondemented', 'converted', 'demented'],
+        rows: [
+          ['frontal', -0.266, -1.8, -3.293],
+          ['hippocampus', -0.09, -0.177, -0.864],
+          ['occipital', 2.599, 1.607, 0.904],
+          ['parietal', -1.146, -1.871, -4.837],
+          ['temporal', -1.745, -2.474, -7.882],
+        ],
+      },
+    },
+  ],
+  86: regionNames.map((r, i) => ({ src: oasis2Points[r], title: `OASIS-2: ${r} vs. frozen OASIS-1 curves`, number: 18 + i })),
+}
+
+// Consecutive cells shown together beside one output panel: [first cell, last cell]
+export const codeGroups = [
+  [22, 22], // correlation heatmap
+  [23, 27], // scatterplots
+  [28, 31], // violin plots
+  [32, 34], // linear regression of CDR
+  [35, 37], // quadratic model
+  [38, 38], // bias-variance trade-off
+  [67, 67], // OASIS-1 fitted curves
+  [86, 86], // OASIS-2 vs frozen curves
+  [1092, 1092], // 7d predicted vs observed (QB2_final_project.ipynb)
+]

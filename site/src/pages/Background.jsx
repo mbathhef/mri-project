@@ -62,7 +62,7 @@ export default function Background({ go }) {
           <Figure
             src={oasis1Fits.hippocampus}
             title="OASIS-1 hippocampal volume vs. age"
-            caption="Nondemented participants (blue) follow a quadratic decline; demented participants (red) sit lower at every age."
+            caption="The hippocampus is among the first regions damaged in Alzheimer’s disease. At their first OASIS-2 visit, demented participants’ hippocampi sat 1.33 SD further below the healthy curve than healthy participants’, the largest gap of the five regions."
             compact
           />
         </aside>

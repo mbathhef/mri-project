@@ -1,27 +1,99 @@
 import { Cite, M, Callout, DataTable } from '../components/ui.jsx'
 
-const steps = [
-  ['Download', 'OASIS-1 FreeSurfer files (pre-segmented)'],
-  ['Extract', 'Regional volumes + demographics into one CSV'],
-  ['Clean & normalize', 'First scans, CDR rule, divide by head size (eTIV)'],
-  ['Fit (OASIS-1)', 'Linear & quadratic age models per region and group'],
-  ['Segment OASIS-2', 'FastSurfer DKT on our own devices'],
-  ['Test (OASIS-2)', 'Score every visit against the frozen healthy curve (z)'],
+// Analysis pipeline flowchart: 8 steps, two rows of four on desktop.
+const flow = [
+  {
+    title: 'Download OASIS',
+    desc: 'OASIS-1 (cross-sectional, 425 scans) and OASIS-2 (longitudinal, 373 visits).',
+  },
+  {
+    title: 'Segment the brain',
+    split: [
+      { tag: 'OASIS-1', tool: 'FreeSurfer', note: 'pre-segmented download' },
+      { tag: 'OASIS-2', tool: 'FastSurfer DKT', note: 'run on our own devices', dashed: true },
+    ],
+  },
+  {
+    title: 'Extract to CSV',
+    desc: 'Regional volumes per hemisphere + demographics into one table per dataset.',
+    code: 'oasis1_project_table.csv',
+  },
+  {
+    title: 'Head-size correction',
+    desc: (
+      <>
+        Volume / eTIV: mm³ of tissue per cm³ of head size.
+      </>
+    ),
+    code: 'V_norm = V / eTIV',
+  },
+  {
+    title: 'Linear & quadratic age fits',
+    desc: (
+      <>
+        χ² minimised with <code>scipy.optimize</code>, per region × group.
+      </>
+    ),
+    code: 'fit_age_models()',
+  },
+  {
+    title: 'Residual bootstrap',
+    desc: (
+      <>
+        1,000 refits. <b>Keep the quadratic only if the age² term is significant</b> (95% CI of b2 excludes 0).
+      </>
+    ),
+    code: 'residual_bootstrap()',
+  },
+  {
+    title: 'Freeze the healthy curve',
+    desc: 'OASIS-1 nondemented retained model, never refitted on OASIS-2.',
+  },
+  {
+    title: 'Z-score OASIS-2 visits',
+    desc: 'Every visit’s distance from the healthy curve at that age, in SD units.',
+    code: 'oasis2[r + "_z"]',
+  },
 ]
+
+function Pipeline() {
+  return (
+    <section className="flow" aria-labelledby="flow-head">
+      <div className="flow-head" id="flow-head">
+        Analysis pipeline
+      </div>
+      <ol className="flow-grid">
+        {flow.map((s, i) => (
+          <li key={s.title} className={`flow-card ${i === flow.length - 1 ? 'final' : ''}`}>
+            <span className="flow-num" aria-hidden>
+              {i + 1}
+            </span>
+            <h3 className="flow-title">{s.title}</h3>
+            {s.desc && <p className="flow-desc">{s.desc}</p>}
+            {s.split && (
+              <div className="flow-split">
+                {s.split.map((d) => (
+                  <div key={d.tag} className="flow-sub">
+                    <span className={`flow-pill ${d.dashed ? 'dashed' : ''}`}>{d.tag}</span>
+                    <span className="flow-tool">{d.tool}</span>
+                    <span className="flow-note">{d.note}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+            {s.code && <code className="flow-code">{s.code}</code>}
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
 
 export default function Implementation() {
   return (
     <>
       <h1>Implementation</h1>
-      <div className="pipeline" aria-label="Analysis pipeline">
-        {steps.map(([t, d], i) => (
-          <div key={t} className={`pipe-step ${i >= 4 ? 'test' : ''}`}>
-            <span className="pipe-num">{i + 1}</span>
-            <span className="pipe-title">{t}</span>
-            <span className="pipe-desc">{d}</span>
-          </div>
-        ))}
-      </div>
+      <Pipeline />
 
       <p>
         We used data from OASIS I and OASIS II, downloading freesurfer files from the website and utilizing a program to
@@ -159,7 +231,7 @@ export default function Implementation() {
         <h3>8 · Normative test: z-scores against the frozen healthy curve</h3>
         <p>
           The OASIS-1 nondemented curve for each region is <b>frozen</b> (not refitted) and used to predict every
-          OASIS-2 visit’s volume from age. Each visit gets a deviation score (Marquand et al., 2016):
+          OASIS-2 visit’s volume from age. Each visit gets a deviation score <Cite n={10} />:
         </p>
         <M block>{String.raw`z = \frac{y - \hat{y}}{\sqrt{\sigma_{ij}^2 + \sigma_n^2}}`}</M>
         <ul>

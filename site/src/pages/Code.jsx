@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { marked } from 'marked'
 import katex from 'katex'
-import { CodeBlock } from '../components/ui.jsx'
+import { CodeBlock, Figure, DataTable } from '../components/ui.jsx'
+import { codeOutputs, codeGroups } from '../content/figures.js'
 import cells from '../data/notebook.json'
 
 const slug = (s) =>
@@ -39,17 +40,40 @@ export default function Code() {
   const { blocks, toc } = useMemo(() => {
     let k = 0
     const toc = []
-    const blocks = cells.map((c, i) => {
+    const items = []
+    let lastNb = null
+    cells.forEach((c) => {
+      // note where cells start coming from a different notebook file
+      if (c.nb && c.nb !== lastNb) items.push({ n: `src-${c.n}`, kind: 'src', nb: c.nb })
+      lastNb = c.nb || null
+      items.push(toItem(c))
+    })
+    function toItem(c) {
       if (c.type === 'markdown') {
         for (const line of c.source.split('\n')) {
           const m = line.match(/^(#{1,3})\s*(.+)$/)
           if (m) toc.push({ level: m[1].length, text: m[2].replace(/[`*]/g, ''), id: slug(m[2]) })
         }
-        return { i, kind: 'md', html: renderMarkdown(c.source) }
+        return { n: c.n, kind: 'md', html: renderMarkdown(c.source) }
       }
       k += 1
-      return { i, kind: 'code', code: c.source, label: `In [${k}]` }
-    })
+      return { n: c.n, kind: 'code', code: c.source, label: `In [${k}]` }
+    }
+
+    // Cells that produced figures are grouped with their neighbours and shown beside an output panel.
+    const blocks = []
+    for (let i = 0; i < items.length; i++) {
+      const group = codeGroups.find(([a]) => a === items[i].n)
+      if (!group) {
+        blocks.push(items[i])
+        continue
+      }
+      const members = []
+      while (i < items.length && items[i].n <= group[1]) members.push(items[i++])
+      i--
+      const figs = members.flatMap((c) => (codeOutputs[c.n] || []).map((f) => ({ ...f, source: c.label })))
+      blocks.push({ n: `g${group[0]}`, kind: 'group', cells: members, figs })
+    }
     return { blocks, toc }
   }, [])
 
@@ -74,8 +98,8 @@ export default function Code() {
         </li>
       </ul>
       <p>
-        The full notebook is reproduced below, cell by cell. Figures produced by the plotting cells are on the Data &amp;
-        Graphs page.{' '}
+        The full notebook is reproduced below, cell by cell. Each plotting cell is shown with the figures it produced
+        in an output panel beside it (click a figure to enlarge it).{' '}
         <a href={`${import.meta.env.BASE_URL}downloads/301Project.ipynb`} download>
           Download the notebook (.ipynb)
         </a>
@@ -91,13 +115,61 @@ export default function Code() {
       </nav>
 
       <div className="notebook">
-        {blocks.map((b) =>
-          b.kind === 'md' ? (
-            <div key={b.i} className="nb-md" dangerouslySetInnerHTML={{ __html: b.html }} />
-          ) : (
-            <CodeBlock key={b.i} code={b.code} label={b.label} />
+        {blocks.map((b) => {
+          if (b.kind === 'md') return <div key={b.n} className="nb-md" dangerouslySetInnerHTML={{ __html: b.html }} />
+          if (b.kind === 'code') return <CodeBlock key={b.n} code={b.code} label={b.label} />
+          if (b.kind === 'src')
+            return (
+              <div key={b.n} className="nb-src">
+                The next section comes from the final notebook, <code>{b.nb}</code>, and shows where the
+                predicted vs. observed plots came from.
+              </div>
+            )
+          const nums = b.figs.map((f) => f.number).filter((x) => x != null)
+          const figLabel = nums.length === 0 ? '' : nums.length === 1 ? `Fig. ${nums[0]}` : `Figs. ${nums[0]}–${nums[nums.length - 1]}`
+          return (
+            <div key={b.n} className="nb-group">
+              <div className="nb-group-code">
+                {b.cells.map((c) => (
+                  <CodeBlock key={c.n} code={c.code} label={c.label} />
+                ))}
+              </div>
+              <aside className="out-panel" aria-label="Output">
+                <div className="out-head">
+                  <span>Output</span>
+                  <span>{figLabel}</span>
+                </div>
+                <div className={`out-figs ${b.figs.filter((f) => !f.table).length > 1 ? 'multi' : ''}`}>
+                  {b.figs.map((f) =>
+                    f.table ? (
+                      <div key={f.table.title} className="out-table">
+                        <div className="out-table-title">
+                          <span className="fig-src">{f.source}</span>
+                          {f.table.title}
+                        </div>
+                        <DataTable
+                          columns={f.table.columns}
+                          rows={f.table.rows.map((r) => r.map((v) => (typeof v === 'number' ? v.toFixed(3) : v)))}
+                          align={['left']}
+                        />
+                      </div>
+                    ) : (
+                    <Figure
+                      key={f.src}
+                      src={f.src}
+                      title={f.title}
+                      number={f.number}
+                      caption={b.figs.filter((f) => !f.table).length === 1 ? f.caption : undefined}
+                      source={f.source}
+                      compact
+                    />
+                    ),
+                  )}
+                </div>
+              </aside>
+            </div>
           )
-        )}
+        })}
       </div>
     </>
   )

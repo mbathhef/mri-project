@@ -12,10 +12,10 @@ const PAGES = [
   { id: 'overview', label: 'Background', C: Background },
   { id: 'oasis', label: 'OASIS', C: Oasis },
   { id: 'implementation', label: 'Implementation', C: Implementation },
-  { id: 'code', label: 'Code', C: Code },
   { id: 'graphs', label: 'Data & Graphs', C: Graphs },
   { id: 'results', label: 'Results & Discussion', C: Results },
   { id: 'future', label: 'Future Directions', C: Future },
+  { id: 'code', label: 'Code', C: Code },
   { id: 'references', label: 'References', C: References },
 ]
 
@@ -73,13 +73,6 @@ export default function App() {
             </a>
           ))}
         </nav>
-        <div className="sidebar-foot">
-          Data: OASIS-1 &amp; OASIS-2
-          <br />
-          <a href={`${import.meta.env.BASE_URL}downloads/301Project.ipynb`} download>
-            Download notebook
-          </a>
-        </div>
       </aside>
       <div className="scrim" onClick={() => setMobileOpen(false)} />
 
@@ -94,13 +87,6 @@ export default function App() {
             ☰
           </button>
           <span className="topbar-title">Regional Brain Atrophy &amp; Dementia · OASIS</span>
-          <span className="topbar-spacer" />
-          <a className="topbar-link" href={`${import.meta.env.BASE_URL}downloads/oasis1_project_table.csv`} download>
-            OASIS-1 CSV
-          </a>
-          <a className="topbar-link" href={`${import.meta.env.BASE_URL}downloads/oasis2_project_table.csv`} download>
-            OASIS-2 CSV
-          </a>
         </header>
         <main className="content" key={route.page}>
           <Page go={go} highlight={route.sub} />

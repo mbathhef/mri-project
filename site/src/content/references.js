@@ -45,6 +45,11 @@ export const references = [
     text: 'A. M. Fjell, K. B. Walhovd, L. T. Westlye, Y. Østby, C. K. Tamnes, T. L. Jernigan, A. Gamst, and A. M. Dale, “When does brain aging accelerate? Dangers of quadratic fits in cross-sectional studies,” NeuroImage, vol. 50, no. 4, pp. 1376–1383, May 2010, doi: 10.1016/j.neuroimage.2010.01.061.',
     url: 'https://doi.org/10.1016/j.neuroimage.2010.01.061',
   },
+  {
+    n: 10,
+    text: 'A. F. Marquand, I. Rezek, J. Buitelaar, and C. F. Beckmann, “Understanding heterogeneity in clinical cohorts using normative models: beyond case-control studies,” Biological Psychiatry, vol. 80, no. 7, pp. 552–561, 2016, doi: 10.1016/j.biopsych.2015.12.023.',
+    url: 'https://doi.org/10.1016/j.biopsych.2015.12.023',
+  },
 ]
 
 export const refByNumber = Object.fromEntries(references.map((r) => [r.n, r]))

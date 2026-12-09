@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { Figure, Tabs, Pills, Stat, DataTable } from '../components/ui.jsx'
+import { Figure, Tabs, Pills, Stat, DataTable, M, Cite } from '../components/ui.jsx'
 import { ScatterFitChart, GROUPS, curvePoints } from '../components/charts.jsx'
 import {
   exploratory,
@@ -15,6 +15,15 @@ import o1 from '../data/oasis1_points.json'
 import o2 from '../data/oasis2_points.json'
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1)
+
+// linear interpolation on a sorted grid (used for the bootstrap curve uncertainty sigma_ij(age))
+function interp(x, xs, ys) {
+  if (x <= xs[0]) return ys[0]
+  if (x >= xs[xs.length - 1]) return ys[ys.length - 1]
+  const i = Math.min(xs.length - 2, Math.floor((x - xs[0]) / (xs[1] - xs[0])))
+  const t = (x - xs[i]) / (xs[i + 1] - xs[i])
+  return ys[i] + t * (ys[i + 1] - ys[i])
+}
 
 function Exploratory() {
   return (
@@ -132,16 +141,25 @@ function Explorer() {
   const [region, setRegion] = useState('hippocampus')
   const [dataset, setDataset] = useState('oasis1')
   const [showLin, setShowLin] = useState(false)
+  const [band, setBand] = useState('off') // 'off' | '1' | '2' | 'both' (OASIS-2 only)
 
-  const { points, curves, groups } = useMemo(() => {
+  const { points, curves, groups, bands, outside } = useMemo(() => {
     const src = dataset === 'oasis1' ? o1 : o2
+    const nd = fits[region].nondemented
+    // z = (y - y_hat) / sqrt(sigma_ij(age)^2 + sigma_n^2), as in the notebook's normative test
+    const sd = (age) => Math.sqrt(interp(age, nd.band.ages, nd.band.sigma_ij) ** 2 + nd.sigma_n ** 2)
+    const yhat = (age) => nd.b[0] + nd.b[1] * age + nd.b[2] * age * age
     const points = src.map((p) => ({
       x: p.age,
       y: p[region],
       group: p.group,
-      meta: { id: p.session_id, cdr: p.demo_CDR, visit: p.visit },
+      meta: {
+        id: p.session_id,
+        cdr: p.demo_CDR,
+        visit: p.visit,
+        z: dataset === 'oasis2' ? (p[region] - yhat(p.age)) / sd(p.age) : null,
+      },
     }))
-    const nd = fits[region].nondemented
     const de = fits[region].demented
     const ndRange = dataset === 'oasis1' ? [nd.age_min, nd.age_max] : [60, 98.1]
     const curves = [
@@ -177,8 +195,31 @@ function Explorer() {
         },
       ])
     )
-    return { points, curves, groups }
-  }, [region, dataset, showLin])
+    // +/- k SD bands around the frozen healthy curve (OASIS-2 view only)
+    const ks = dataset !== 'oasis2' || band === 'off' ? [] : band === 'both' ? [2, 1] : [Number(band)]
+    const bands = ks.map((k) => {
+      const lo = []
+      const hi = []
+      for (let a = ndRange[0]; a <= ndRange[1] + 1e-9; a += 0.5) {
+        lo.push([a, yhat(a) - k * sd(a)])
+        hi.push([a, yhat(a) + k * sd(a)])
+      }
+      return { key: `band${k}`, label: `Healthy range ±${k} SD (|z| ≤ ${k})`, color: '#9fc6ff', opacity: k === 2 ? 0.1 : 0.17, lo, hi }
+    })
+    // how many visits per group fall below / above the outermost band
+    const kOut = ks.length ? Math.max(...ks) : null
+    const outside =
+      kOut == null
+        ? null
+        : {
+            k: kOut,
+            rows: keys.map((g) => {
+              const zs = points.filter((p) => p.group === g).map((p) => p.meta.z)
+              return { g, n: zs.length, below: zs.filter((z) => z < -kOut).length, above: zs.filter((z) => z > kOut).length }
+            }),
+          }
+    return { points, curves, groups, bands, outside }
+  }, [region, dataset, showLin, band])
 
   const nd = fits[region].nondemented
   const de = fits[region].demented
@@ -210,14 +251,52 @@ function Explorer() {
           Compare with the linear model
         </label>
       )}
+      {dataset === 'oasis2' && (
+        <div className="controls-row">
+          <Pills
+            label="Deviation band on the frozen curve"
+            options={[
+              { value: 'off', label: 'Off' },
+              { value: '1', label: '±1 SD' },
+              { value: '2', label: '±2 SD' },
+              { value: 'both', label: '±1 & ±2 SD' },
+            ]}
+            value={band}
+            onChange={setBand}
+          />
+        </div>
+      )}
       <ScatterFitChart
         points={points}
         curves={curves}
         groups={groups}
+        bands={bands}
         xLabel="Age (years)"
         yLabel={`${cap(region)} volume / eTIV (mm³ per cm³)`}
         xDomain={dataset === 'oasis1' ? [15, 100] : [58, 100]}
       />
+      {dataset === 'oasis2' && (
+        <p className="chart-note">
+          The band is the frozen OASIS-1 nondemented curve ± <M>{String.raw`k\sqrt{\sigma_{ij}^2+\sigma_n^2}`}</M>: the same
+          spread used in the z-score <Cite n={10} />, so a visit outside the ±2 SD band has |z| &gt; 2. Here{' '}
+          <M>{String.raw`\sigma_n = ${nd.sigma_n.toFixed(nd.sigma_n < 1 ? 3 : 2)}`}</M> (spread of healthy OASIS-1 people around the
+          curve) and <M>{String.raw`\sigma_{ij}`}</M> is the curve’s own uncertainty at each age (1,000-replicate residual
+          bootstrap). Hover a visit to see its z-score.
+        </p>
+      )}
+      {outside && (
+        <DataTable
+          caption={`OASIS-2 visits outside the ±${outside.k} SD band (${cap(region)})`}
+          columns={['Group', 'Visits', `Below −${outside.k} SD`, `Above +${outside.k} SD`]}
+          rows={outside.rows.map((r) => [
+            GROUPS[r.g].label,
+            r.n,
+            `${r.below} (${((100 * r.below) / r.n).toFixed(0)}%)`,
+            `${r.above} (${((100 * r.above) / r.n).toFixed(0)}%)`,
+          ])}
+          align={['left']}
+        />
+      )}
       <details className="table-toggle">
         <summary>Show fitted parameters as a table</summary>
         <DataTable
