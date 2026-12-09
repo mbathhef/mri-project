@@ -1,20 +1,24 @@
 const items = [
-  ['fMRI', 'fMRI imaging would enhance the amount of information we can extract, interpret, and analyze with patients'],
+  ['fMRI', 'fMRI imaging would enhance the amount of information we can extract, interpret, and analyze with patients.'],
   [
     'Individual Longitudinal Imaging',
     'By having access to multiple images from individual patients over time, a more accurate model could be trained to predict atrophy within an individual rather than generalizing rates across cohorts.',
   ],
   [
     'More severe cases',
-    'A larger number of severely demented patients would further set apart normal brain atrophy patterns and dementia related patterns.',
+    'A larger number of severely demented patients would further set apart normal brain atrophy patterns and dementia-related patterns.',
   ],
   [
     'One segmentation pipeline',
-    'Use the same segmentation pipeline on both datasets, which would entail running FastSurfer on OASIS-1 too',
+    'Use the same segmentation pipeline on both datasets, which would entail running FastSurfer on OASIS-1 too.',
   ],
   [
     'Other regression models',
-    'Other regression models: would a logarithmic regression work better, like the graph’s shape suggests? What about logistic, ridge, or higher order polynomial regressions? These are definitely things to consider.',
+    'Test whether logistic, ridge, or other higher polynomial regressions would better model the observed data.',
+  ],
+  [
+    'Analyze specific dementia conditions',
+    'Differentiate between specific neurodegenerative conditions when training future predictive models for more accurate diagnostic testing.',
   ],
 ]
 
