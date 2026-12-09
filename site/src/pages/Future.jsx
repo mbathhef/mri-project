@@ -1,8 +1,8 @@
 const items = [
   ['fMRI', 'fMRI imaging would enhance the amount of information we can extract, interpret, and analyze with patients'],
   [
-    'Repeat healthy scans',
-    'Having access to multiple images from a singular patient without dementia would help to eliminate any false diagnoses by having an understanding of normal brain atrophy patterns',
+    'Individual Longitudinal Imaging',
+    'By having access to multiple images from individual patients over time, a more accurate model could be trained to predict atrophy within an individual rather than generalizing rates across cohorts.',
   ],
   [
     'More severe cases',
@@ -11,10 +11,6 @@ const items = [
   [
     'One segmentation pipeline',
     'Use the same segmentation pipeline on both datasets, which would entail running FastSurfer on OASIS-1 too',
-  ],
-  [
-    'Within-person change',
-    'Train on change over time with a dataset that shows change within individuals over time rather than differences between people',
   ],
   [
     'Other regression models',

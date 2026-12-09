@@ -32,8 +32,8 @@ export default function Background({ go }) {
           <p>
             Given that the effects of dementia often result in changes to brain structure as well as activity, magnetic
             resonance imaging (MRI) has been widely incorporated into neurodegeneration progression studies. Although,
-            isolated structural MRI measures alone are not sufficiently accurate to diagnose Alzheimer’s dementia early
-            in people with mild cognitive impairment <Cite n={6} />. Using MRI to measure brain atrophy from multiple
+            isolated structural MRI measures alone are not sufficiently accurate to diagnose dementia early
+            in people with mild cognitive impairment <Cite n={6} />. Using MRI to measure brain <em>atrophy</em> from multiple
             scans throughout time may however provide a solution. While brain atrophy is to be expected with aging,
             previous work using serial MRI to measure brain atrophy rates has found accelerating atrophy with increasing
             severity of cognitive impairment among subjects with dementia compared to healthy controls <Cite n={7} />.
@@ -46,8 +46,8 @@ export default function Background({ go }) {
             I and examine their relationship with Clinical Dementia Rating (CDR) scores. With the broader goal of
             assessing whether these measurements can help track dementia-associated cognitive decline, we develop
             mathematical models to describe regional brain-volume patterns across participants with varying degrees of
-            cognitive impairment. We then apply these models to OASIS II to assess how well patterns observed in OASIS I
-            correspond to measurements in a separate longitudinal cohort.
+            cognitive impairment. We then assess how well patterns observed in OASIS I predict measurements obtained in a
+            separate longitudinal cohort by analyzing data in OASIS II.
           </p>
         </section>
 

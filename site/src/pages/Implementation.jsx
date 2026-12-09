@@ -115,7 +115,7 @@ export default function Implementation() {
         that further motivated our process of implementing two models of varying [polynomial] degree.
       </p>
 
-      <h2>Methods in Detail</h2>
+      <h2>Methods</h2>
       <p className="muted">The steps below follow the order of the notebook (see the Code page for every line).</p>
 
       <div className="method">
